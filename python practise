@@ -1,0 +1,88 @@
+# inventory_system.py
+
+class Product:
+    """
+    Represents a single product in the inventory.
+    We use __init__ to set up the product's attributes.
+    """
+    def __init__(self, product_id, name, price, quantity):
+        self.product_id = product_id
+        self.name = name
+        self.price = price
+        self.quantity = quantity
+
+    def update_stock(self, amount):
+        """Increases or decreases the stock quantity."""
+        if self.quantity + amount >= 0:
+            self.quantity += amount
+            return True
+        else:
+            print(f"Error: Not enough stock for {self.name}.")
+            return False
+
+    def __repr__(self):
+        """Provides a clean, readable string representation of the object."""
+        return f"ID: {self.product_id}, Name: {self.name}, Price: ${self.price:.2f}, Stock: {self.quantity}"
+
+
+class Inventory:
+    """
+    Manages a collection of products. This class encapsulates the inventory logic.
+    """
+    def __init__(self):
+        # Using a dictionary to store products for easy lookup by ID.
+        self._products = {}
+
+    def add_product(self, product):
+        """Adds a new product to the inventory."""
+        if product.product_id in self._products:
+            print(f"Error: Product with ID {product.product_id} already exists.")
+        else:
+            self._products[product.product_id] = product
+            print(f"Added: {product.name}")
+
+    def get_product(self, product_id):
+        """Retrieves a product by its ID."""
+        return self._products.get(product_id)
+
+    def print_inventory_report(self):
+        """Prints a report of all products in the inventory."""
+        print("\n--- Inventory Report ---")
+        if not self._products:
+            print("Inventory is empty.")
+        else:
+            for product in self._products.values():
+                print(product)
+        print("------------------------\n")
+
+
+# --- Real-Time Usage ---
+
+# 1. Create an inventory instance
+my_store_inventory = Inventory()
+
+# 2. Create some products
+p1 = Product(product_id="A101", name="Laptop", price=1200.00, quantity=10)
+p2 = Product(product_id="A102", name="Mouse", price=25.50, quantity=50)
+p3 = Product(product_id="B201", name="Keyboard", price=75.00, quantity=30)
+
+# 3. Add products to the inventory
+my_store_inventory.add_product(p1)
+my_store_inventory.add_product(p2)
+my_store_inventory.add_product(p3)
+
+# 4. Print the initial report
+my_store_inventory.print_inventory_report()
+
+# 5. Simulate a sale: sell one laptop
+laptop = my_store_inventory.get_product("A101")
+if laptop:
+    laptop.update_stock(-1) # Decrease stock by 1
+
+# 6. Simulate a new shipment: add 20 more mice
+mouse = my_store_inventory.get_product("A102")
+if mouse:
+    mouse.update_stock(20) # Increase stock by 20
+
+# 7. Print the final report to see the changes
+my_store_inventory.print_inventory_report()
